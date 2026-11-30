@@ -32,14 +32,22 @@ def try_code(base, variant, code):
 def main():
     variants = json.loads((ROOT / "10_scrape/output/variants.json").read_text())
     candidates = json.loads((ROOT / "20_codes/input/candidates.json").read_text())
+    old_path = ROOT / "20_codes/output/codes.json"
+    old = {(c["store"], c["code"]): c for c in json.loads(old_path.read_text())} if old_path.exists() else {}
     out = []
     for store, base in BASES.items():
         full, sale = pick(variants, store, False), pick(variants, store, True)
         for code in candidates.get(store, []) + candidates.get("any", []):
-            r_full = try_code(base, full, code) if full else None
-            time.sleep(1)
-            r_sale = try_code(base, sale, code) if sale else None
-            time.sleep(1)
+            try:
+                r_full = try_code(base, full, code) if full else None
+                time.sleep(1)
+                r_sale = try_code(base, sale, code) if sale else None
+                time.sleep(1)
+            except Exception as ex:
+                print(f"{store} {code}: check failed ({type(ex).__name__}), keeping the last result", file=sys.stderr)
+                if (store, code) in old:
+                    out.append(old[(store, code)])
+                continue
             row = {"store": store, "code": code,
                    "works": bool(r_full and r_full["applied"]),
                    "pct_full_price": r_full["pct"] if r_full else 0.0,
