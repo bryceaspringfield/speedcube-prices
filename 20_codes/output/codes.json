@@ -126,6 +126,15 @@
   "checked": "2026-11-30"
  },
  {
+  "store": "speedcubeshop",
+  "code": "REDDIT",
+  "works": true,
+  "pct_full_price": 5.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
   "store": "thecubicle",
   "code": "BLACKFRIDAY",
   "works": true,
@@ -229,26 +238,26 @@
   "code": "NIKY",
   "works": true,
   "pct_full_price": 5.0,
-  "stacks_with_sale": false,
-  "pct_on_sale": 0.0,
+  "stacks_with_sale": true,
+  "pct_on_sale": 5.0,
   "checked": "2026-11-30"
  },
  {
   "store": "thecubicle",
   "code": "SAMEER",
-  "works": false,
-  "pct_full_price": 0.0,
-  "stacks_with_sale": false,
-  "pct_on_sale": 0.0,
+  "works": true,
+  "pct_full_price": 5.0,
+  "stacks_with_sale": true,
+  "pct_on_sale": 5.0,
   "checked": "2026-11-30"
  },
  {
   "store": "thecubicle",
   "code": "JACOB",
-  "works": false,
-  "pct_full_price": 0.0,
-  "stacks_with_sale": false,
-  "pct_on_sale": 0.0,
+  "works": true,
+  "pct_full_price": 5.0,
+  "stacks_with_sale": true,
+  "pct_on_sale": 5.0,
   "checked": "2026-11-30"
  },
  {
@@ -263,10 +272,10 @@
  {
   "store": "thecubicle",
   "code": "TINGMAN",
-  "works": false,
-  "pct_full_price": 0.0,
-  "stacks_with_sale": false,
-  "pct_on_sale": 0.0,
+  "works": true,
+  "pct_full_price": 10.0,
+  "stacks_with_sale": true,
+  "pct_on_sale": 10.0,
   "checked": "2026-11-30"
  },
  {
@@ -281,6 +290,15 @@
  {
   "store": "thecubicle",
   "code": "RS37",
+  "works": true,
+  "pct_full_price": 5.0,
+  "stacks_with_sale": true,
+  "pct_on_sale": 5.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "thecubicle",
+  "code": "JPERM",
   "works": false,
   "pct_full_price": 0.0,
   "stacks_with_sale": false,
@@ -289,7 +307,79 @@
  },
  {
   "store": "thecubicle",
+  "code": "REDDIT",
+  "works": true,
+  "pct_full_price": 5.0,
+  "stacks_with_sale": true,
+  "pct_on_sale": 5.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "icubemart",
   "code": "JPERM",
+  "works": false,
+  "pct_full_price": 0.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "icubemart",
+  "code": "REDDIT",
+  "works": false,
+  "pct_full_price": 0.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "cubingoutloud",
+  "code": "JPERM",
+  "works": false,
+  "pct_full_price": 0.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "cubingoutloud",
+  "code": "REDDIT",
+  "works": false,
+  "pct_full_price": 0.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "cuboscubik",
+  "code": "JPERM",
+  "works": false,
+  "pct_full_price": 0.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "cuboscubik",
+  "code": "REDDIT",
+  "works": false,
+  "pct_full_price": 0.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "cubein",
+  "code": "JPERM",
+  "works": false,
+  "pct_full_price": 0.0,
+  "stacks_with_sale": false,
+  "pct_on_sale": 0.0,
+  "checked": "2026-11-30"
+ },
+ {
+  "store": "cubein",
+  "code": "REDDIT",
   "works": false,
   "pct_full_price": 0.0,
   "stacks_with_sale": false,

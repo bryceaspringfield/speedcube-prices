@@ -4,36 +4,38 @@
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#eee}
 header{padding:10px 16px;position:sticky;top:0;background:#111;border-bottom:1px solid #333;z-index:2}
-nav{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+nav{display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
 nav button{background:#222;color:#ccc;border:1px solid #444;border-radius:6px;padding:7px 14px;cursor:pointer}
 nav button.on{background:#2a5;color:#fff;border-color:#2a5}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 input,select{background:#222;color:#eee;border:1px solid #444;border-radius:6px;padding:7px}
 #q{flex:1;min-width:200px}
 table{border-collapse:collapse;width:100%}
-td,th{padding:8px;border-bottom:1px solid #222;vertical-align:middle;text-align:left}
+td,th{padding:8px;border-bottom:1px solid #222;vertical-align:top;text-align:left}
 th{color:#aaa;font-weight:600}th[data-k]{cursor:pointer}
-img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:4px}
-a{color:#7cf}.best{color:#6f6;font-weight:700}.old{text-decoration:line-through;color:#888}.out{opacity:.45}
+img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:4px}
+a{color:#7cf}.best{color:#6f6;font-weight:700;font-size:17px}.old{text-decoration:line-through;color:#888}.out{opacity:.45}
 .code{font-family:monospace;background:#333;padding:1px 5px;border-radius:4px}small{color:#999}
 .add{background:#2a5;color:#fff;border:0;border-radius:5px;padding:3px 8px;cursor:pointer;margin-left:6px}
+.offer{display:flex;gap:8px;align-items:center;padding:2px 0}.offer .s{min-width:120px;color:#ccc}
 .panel{display:none;padding:12px 16px}.panel.on{display:block}
 .store{border:1px solid #333;border-radius:8px;padding:12px;margin:12px 0}
 .store h3{margin:0 0 8px}.sum td{border:0;padding:3px 8px}.sum td:last-child{text-align:right}
-.qty{width:52px}.x{background:none;border:0;color:#f77;cursor:pointer;font-size:16px}
+.qty{width:56px}.x{background:none;border:0;color:#f77;cursor:pointer;font-size:16px}
 .total{font-size:20px;font-weight:700;color:#6f6}
 </style></head><body>
 <header>
 <nav><b style="margin-right:10px">Speedcube prices</b>
-<button data-p="products" class="on">Products</button><button data-p="codes">Codes</button><button data-p="cart" id="cartTab">Cart (0)</button>
+<button data-p="products" class="on">Products</button><button data-p="codes">Codes</button><button data-p="stores">Stores</button><button data-p="cart" id="cartTab">Cart (0)</button>
 <small id="u" style="margin-left:auto"></small></nav>
 <div class="bar" id="pbar"><input id="q" placeholder="Search (e.g. GAN 14, MoYu, Tornado)">
-<select id="f"><option value="all">All products</option><option value="both">Sold at both stores</option></select>
+<label>Delivery <select id="days"><option value="999">any time</option><option value="7">within 7 days</option><option value="14">within 14 days</option><option value="30">within 30 days</option></select></label>
+<select id="f"><option value="1">All products</option><option value="2">At 2+ stores</option><option value="3">At 3+ stores</option></select>
 <label><input type="checkbox" id="stock" checked> In stock</label></div>
 </header>
 
 <div class="panel on" id="products">
-<table><thead><tr><th></th><th data-k="title">Product</th><th data-k="speedcubeshop">SpeedCubeShop</th><th data-k="thecubicle">TheCubicle</th></tr></thead><tbody id="b"></tbody></table>
+<table><thead><tr><th></th><th data-k="title">Product</th><th data-k="best">Best price</th><th>All stores (after best code)</th></tr></thead><tbody id="b"></tbody></table>
 <p><small id="more"></small></p>
 </div>
 
@@ -42,76 +44,75 @@ a{color:#7cf}.best{color:#6f6;font-weight:700}.old{text-decoration:line-through;
 <table><thead><tr><th>Store</th><th>Code</th><th>Full-price items</th><th>Sale items</th><th>Checked</th></tr></thead><tbody id="cb"></tbody></table>
 </div>
 
+<div class="panel" id="stores">
+<p><small>Delivery times and shipping are typical figures for orders to the US, from the stores' shipping pages and the r/Cubers where-to-buy wiki; the stores give exact quotes at checkout. Prices in other currencies are converted to US dollars at each night's exchange rate.</small></p>
+<table><thead><tr><th>Store</th><th>Delivery to the US</th><th>Shipping to the US</th><th>Currency</th></tr></thead><tbody id="sb"></tbody></table>
+</div>
+
 <div class="panel" id="cart">
 <div class="bar">ZIP <input id="zip" size="7" maxlength="5" placeholder="10001"> <span id="state"></span>
 <button class="add" id="split" style="padding:7px 12px">Cheapest split between stores</button>
 <button class="add" id="clear" style="padding:7px 12px;background:#844">Empty cart</button></div>
-<div id="stores"></div>
+<div id="cstores"></div>
 <div class="store"><span>Grand total </span><span class="total" id="grand">$0.00</span><br><small id="note"></small></div>
-<details><summary><small>Shipping assumptions (edit)</small></summary>
-<p><small>SpeedCubeShop: free US shipping from $<input class="qty" id="t_speedcubeshop" value="59">, else $<input class="qty" id="r_speedcubeshop" value="6.99">.
-TheCubicle: free US shipping from $<input class="qty" id="t_thecubicle" value="60">, else $<input class="qty" id="r_thecubicle" value="5.99">.
-The thresholds come from the stores' shipping pages; the paid rates are estimates, since both stores quote them only at checkout.</small></p></details>
 </div>
 
 <script>
-const STORES={speedcubeshop:"SpeedCubeShop",thecubicle:"TheCubicle"};
 const TAX={AL:9.29,AK:1.82,AZ:8.38,AR:9.45,CA:8.85,CO:7.81,CT:6.35,DE:0,DC:6,FL:7.0,GA:7.38,HI:4.5,ID:6.03,IL:8.86,IN:7,IA:6.94,KS:8.65,KY:6,LA:9.56,ME:5.5,MD:6,MA:6.25,MI:6,MN:8.04,MS:7.06,MO:8.39,MT:0,NE:6.97,NV:8.24,NH:0,NJ:6.6,NM:7.62,NY:8.53,NC:7,ND:7.04,OH:7.24,OK:8.99,OR:0,PA:6.34,RI:7,SC:7.5,SD:6.11,TN:9.55,TX:8.2,UT:7.25,VT:6.36,VA:5.77,WA:9.38,WV:6.57,WI:5.7,WY:5.44};
-const ZIP=[[5,5,"NY"],[6,9,"PR"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50,59,"VT"],[60,69,"CT"],[70,89,"NJ"],[100,149,"NY"],[150,196,"PA"],[197,199,"DE"],[200,205,"DC"],[206,219,"MD"],[220,246,"VA"],[247,268,"WV"],[270,289,"NC"],[290,299,"SC"],[300,319,"GA"],[320,349,"FL"],[350,369,"AL"],[370,385,"TN"],[386,397,"MS"],[398,399,"GA"],[400,427,"KY"],[430,459,"OH"],[460,479,"IN"],[480,499,"MI"],[500,528,"IA"],[530,549,"WI"],[550,567,"MN"],[570,577,"SD"],[580,588,"ND"],[590,599,"MT"],[600,629,"IL"],[630,658,"MO"],[660,679,"KS"],[680,693,"NE"],[700,715,"LA"],[716,729,"AR"],[730,749,"OK"],[750,799,"TX"],[800,816,"CO"],[820,831,"WY"],[832,838,"ID"],[840,847,"UT"],[850,865,"AZ"],[870,884,"NM"],[889,898,"NV"],[900,961,"CA"],[967,968,"HI"],[970,979,"OR"],[980,994,"WA"],[995,999,"AK"]];
-let D,sortK="title",asc=true,cart=JSON.parse(localStorage.getItem("cart")||"[]");
+const ZIP=[[5,5,"NY"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50,59,"VT"],[60,69,"CT"],[70,89,"NJ"],[100,149,"NY"],[150,196,"PA"],[197,199,"DE"],[200,205,"DC"],[206,219,"MD"],[220,246,"VA"],[247,268,"WV"],[270,289,"NC"],[290,299,"SC"],[300,319,"GA"],[320,349,"FL"],[350,369,"AL"],[370,385,"TN"],[386,397,"MS"],[398,399,"GA"],[400,427,"KY"],[430,459,"OH"],[460,479,"IN"],[480,499,"MI"],[500,528,"IA"],[530,549,"WI"],[550,567,"MN"],[570,577,"SD"],[580,588,"ND"],[590,599,"MT"],[600,629,"IL"],[630,658,"MO"],[660,679,"KS"],[680,693,"NE"],[700,715,"LA"],[716,729,"AR"],[730,749,"OK"],[750,799,"TX"],[800,816,"CO"],[820,831,"WY"],[832,838,"ID"],[840,847,"UT"],[850,865,"AZ"],[870,884,"NM"],[889,898,"NV"],[900,961,"CA"],[967,968,"HI"],[970,979,"OR"],[980,994,"WA"],[995,999,"AK"]];
+let D,sortK="title",asc=true,cart=JSON.parse(localStorage.getItem("cart2")||"[]");
 const $=id=>document.getElementById(id),money=x=>"$"+x.toFixed(2);
-const save=()=>{localStorage.setItem("cart",JSON.stringify(cart));localStorage.setItem("zip",$("zip").value);$("cartTab").textContent=`Cart (${cart.reduce((a,c)=>a+c.qty,0)})`};
+const name=s=>D.stores[s].name,days=s=>D.stores[s].days;
+const save=()=>{localStorage.setItem("cart2",JSON.stringify(cart.map(({i,...c})=>c)));localStorage.setItem("zip",$("zip").value);$("cartTab").textContent=`Cart (${cart.reduce((a,c)=>a+c.qty,0)})`};
 const state=z=>{const p=parseInt((z||"").slice(0,3),10);if(isNaN(p)||z.length<5)return null;const r=ZIP.find(r=>p>=r[0]&&p<=r[1]);return r?r[2]:null};
+const maxDays=()=>+$("days").value;
+const eligible=r=>r.offers.filter(o=>days(o.store)[1]<=maxDays()&&(!$("stock").checked||o.available));
+const best=r=>eligible(r)[0];
 const offerOf=(r,s)=>r.offers.find(o=>o.store==s);
 
-function cell(r,s,i){const o=offerOf(r,s);if(!o)return"<td>-</td>";
-const c=o.code?` <span class="code">${o.code.code}</span> -${o.code.pct}%`:"";
-const was=o.on_sale&&o.compare_at?` <span class="old">${money(o.compare_at)}</span>`:"";
-return `<td class="${r.best==s&&r.offers.length>1?"best":""} ${o.available?"":"out"}"><a href="${o.url}" target="_blank">${money(o.final)}</a>${was}${o.available?`<button class="add" data-i="${i}" data-s="${s}">+ cart</button>`:""}<br><small>list ${money(o.price)}${c}${o.available?"":" · sold out"}</small></td>`}
-const val=(r,k)=>k=="title"?r.title.toLowerCase():(offerOf(r,k)||{final:1e9}).final;
-function draw(){const q=$("q").value.toLowerCase().split(/\s+/).filter(Boolean),f=$("f").value,st=$("stock").checked;
-let rows=D.rows.map((r,i)=>[r,i]).filter(([r])=>q.every(w=>r.title.toLowerCase().includes(w))&&(f=="all"||r.offers.length>1)&&(!st||r.offers.some(o=>o.available)));
+function offerHtml(o,i,top){const c=o.code?` <span class="code">${o.code.code}</span>`:"";const was=o.on_sale&&o.compare_at?` <span class="old">${money(o.compare_at)}</span>`:"";
+return `<div class="offer ${o.available?"":"out"}"><span class="s">${name(o.store)}</span><a href="${o.url}" target="_blank" class="${top?"best":""}">${money(o.final)}</a>${was}<small>${c} · ${days(o.store)[0]}-${days(o.store)[1]} days${o.available?"":" · sold out"}</small>${o.available?`<button class="add" data-i="${i}" data-s="${o.store}">+</button>`:""}</div>`}
+const val=(r,k)=>k=="title"?r.title.toLowerCase():(best(r)||{final:1e9}).final;
+function draw(){const q=$("q").value.toLowerCase().split(/\s+/).filter(Boolean),f=+$("f").value;
+let rows=D.rows.map((r,i)=>[r,i]).filter(([r])=>q.every(w=>r.title.toLowerCase().includes(w))&&new Set(eligible(r).map(o=>o.store)).size>=f&&eligible(r).length);
 rows.sort(([a],[b])=>{const x=val(a,sortK),y=val(b,sortK);return(x<y?-1:x>y?1:0)*(asc?1:-1)});
 $("more").textContent=rows.length>300?`Showing 300 of ${rows.length}; search to narrow.`:`${rows.length} products`;
-$("b").innerHTML=rows.slice(0,300).map(([r,i])=>`<tr><td><img loading="lazy" src="${r.image}"></td><td>${r.title}</td>${cell(r,"speedcubeshop",i)}${cell(r,"thecubicle",i)}</tr>`).join("")}
+$("b").innerHTML=rows.slice(0,300).map(([r,i])=>{const b=best(r);return `<tr><td><img loading="lazy" src="${r.image}"></td><td>${r.title}</td><td>${offerHtml(b,i,true)}</td><td>${eligible(r).slice(1).map(o=>offerHtml(o,i,false)).join("")||"<small>only store</small>"}</td></tr>`}).join("")}
 
 function drawCodes(){const rows=[...D.codes].sort((a,b)=>a.store.localeCompare(b.store)||b.works-a.works||b.pct_full_price-a.pct_full_price);
-$("cb").innerHTML=rows.map(c=>`<tr class="${c.works?"":"out"}"><td>${STORES[c.store]}</td><td><span class="code">${c.code}</span></td><td>${c.works?"-"+c.pct_full_price+"%":"does not work"}</td><td>${c.stacks_with_sale?"-"+c.pct_on_sale+"%":"no"}</td><td>${c.checked}</td></tr>`).join("")}
+$("cb").innerHTML=rows.map(c=>`<tr class="${c.works?"":"out"}"><td>${D.stores[c.store]?name(c.store):c.store}</td><td><span class="code">${c.code}</span></td><td>${c.works?"-"+c.pct_full_price+"%":"does not work"}</td><td>${c.stacks_with_sale?"-"+c.pct_on_sale+"%":"no"}</td><td>${c.checked}</td></tr>`).join("")}
+function drawStores(){$("sb").innerHTML=Object.entries(D.stores).map(([k,s])=>`<tr><td>${s.name}</td><td>${s.days[0]}-${s.days[1]} days</td><td>${s.free_from===0?"free":s.free_from?`free from ${money(s.free_from)}, else about ${money(s.flat)}`:`about ${money(s.flat)}`}</td><td>${s.currency}</td></tr>`).join("")}
 
 function storeTotal(s,items,zip){
 const lines=items.map(it=>{const o=offerOf(D.rows[it.i],s);return{...it,o,cost:o.price*it.qty}});
-const sub=lines.reduce((a,l)=>a+l.cost,0);
-let best={code:null,save:0};
-for(const c of D.codes.filter(c=>c.store==s&&c.works)){const sv=lines.reduce((a,l)=>a+l.cost*((l.o.on_sale?(c.stacks_with_sale?c.pct_on_sale:0):c.pct_full_price)/100),0);if(sv>best.save)best={code:c.code,save:sv}}
-const after=sub-best.save,thr=+$("t_"+s).value,rate=+$("r_"+s).value;
-const ship=items.length==0?0:(after>=thr?0:rate),st=state(zip),tx=st&&TAX[st]!=null?after*TAX[st]/100:0;
-return{lines,sub,best,after,ship,tax:tx,total:after+ship+tx,thr}}
+const sub=lines.reduce((a,l)=>a+l.cost,0);let bc={code:null,save:0};
+for(const c of D.codes.filter(c=>c.store==s&&c.works)){const sv=lines.reduce((a,l)=>a+l.cost*((l.o.on_sale?(c.stacks_with_sale?c.pct_on_sale:0):c.pct_full_price)/100),0);if(sv>bc.save)bc={code:c.code,save:sv}}
+const after=sub-bc.save,st=D.stores[s],ship=!items.length?0:(st.free_from!=null&&after>=st.free_from?0:st.flat);
+const S=state(zip),tx=S&&TAX[S]!=null?after*TAX[S]/100:0;return{lines,sub,bc,after,ship,tax:tx,total:after+ship+tx,st}}
+const cartTotal=c=>Object.keys(D.stores).reduce((a,s)=>{const it=c.filter(x=>x.s==s);return a+(it.length?storeTotal(s,it,$("zip").value).total:0)},0);
 
-function drawCart(){const zip=$("zip").value,st=state(zip);
-$("state").innerHTML=st?`<small>${st}: est. sales tax ${TAX[st]}%</small>`:zip?"<small>unknown ZIP</small>":"<small>enter a ZIP for tax</small>";
-let grand=0;$("stores").innerHTML=Object.keys(STORES).map(s=>{const items=cart.filter(c=>c.s==s);if(!items.length)return"";const t=storeTotal(s,items,zip);grand+=t.total;
-return `<div class="store"><h3>${STORES[s]}</h3><table>${t.lines.map(l=>`<tr><td>${D.rows[l.i].title}${l.o.on_sale?" <small>(on sale)</small>":""}${offerOf(D.rows[l.i],s==="speedcubeshop"?"thecubicle":"speedcubeshop")?` <button class="add" data-move="${l.i}" data-from="${s}">move</button>`:""}</td><td><input class="qty" type="number" min="1" value="${l.qty}" data-q="${l.i}" data-s="${s}"></td><td>${money(l.cost)}</td><td><button class="x" data-rm="${l.i}" data-s="${s}">✕</button></td></tr>`).join("")}</table>
-<table class="sum"><tr><td>Subtotal</td><td>${money(t.sub)}</td></tr>
-<tr><td>Best code ${t.best.code?`<span class="code">${t.best.code}</span>`:"<small>(none applies)</small>"}</td><td>-${money(t.best.save)}</td></tr>
-<tr><td>Shipping ${t.ship==0?"<small>(free)</small>":`<small>(free from ${money(t.thr)}: add ${money(t.thr-t.after)})</small>`}</td><td>${money(t.ship)}</td></tr>
+function drawCart(){const zip=$("zip").value,S=state(zip);
+$("state").innerHTML=S?`<small>${S}: est. sales tax ${TAX[S]}%</small>`:zip?"<small>unknown ZIP</small>":"<small>enter a ZIP for tax</small>";
+let grand=0,slow=0;$("cstores").innerHTML=Object.keys(D.stores).map(s=>{const items=cart.filter(c=>c.s==s);if(!items.length)return"";const t=storeTotal(s,items,zip);grand+=t.total;slow=Math.max(slow,t.st.days[1]);
+return `<div class="store"><h3>${t.st.name} <small>${t.st.days[0]}-${t.st.days[1]} days</small></h3><table>${t.lines.map(l=>{const alts=D.rows[l.i].offers.filter(o=>o.store!=s&&o.available);return `<tr><td>${D.rows[l.i].title}${l.o.on_sale?" <small>(on sale)</small>":""}</td><td>${alts.length?`<select data-mv="${l.i}" data-from="${s}"><option>move to…</option>${alts.map(o=>`<option value="${o.store}">${name(o.store)} ${money(o.final)}</option>`).join("")}</select>`:""}</td><td><input class="qty" type="number" min="1" value="${l.qty}" data-q="${l.i}" data-s="${s}"></td><td>${money(l.cost)}</td><td><button class="x" data-rm="${l.i}" data-s="${s}">✕</button></td></tr>`}).join("")}</table>
+<table class="sum"><tr><td>Subtotal</td><td>${money(t.sub)}</td></tr><tr><td>Best code ${t.bc.code?`<span class="code">${t.bc.code}</span>`:"<small>(none applies)</small>"}</td><td>-${money(t.bc.save)}</td></tr>
+<tr><td>Shipping ${t.ship==0?"<small>(free)</small>":t.st.free_from?`<small>(free from ${money(t.st.free_from)}: add ${money(t.st.free_from-t.after)})</small>`:"<small>(estimate)</small>"}</td><td>${money(t.ship)}</td></tr>
 <tr><td>Est. sales tax</td><td>${money(t.tax)}</td></tr><tr><td><b>Total</b></td><td><b>${money(t.total)}</b></td></tr></table></div>`}).join("")||"<p>The cart is empty. Add products from the Products tab.</p>";
-$("grand").textContent=money(grand);$("note").textContent=cart.length?"Tax and paid shipping are estimates; the stores compute both at checkout.":"";save()}
+$("grand").textContent=money(grand);$("note").textContent=cart.length?`Everything arrives in about ${slow} days at the latest. Tax and shipping are estimates; the stores compute both at checkout.`:"";save()}
 
-function split(){const free=cart.filter(c=>Object.keys(STORES).every(s=>offerOf(D.rows[c.i],s)&&offerOf(D.rows[c.i],s).available));
-const fixed=cart.filter(c=>!free.includes(c));if(free.length>14){alert("Too many items to try all splits; move items by hand.");return}
-let best=null;for(let m=0;m<(1<<free.length);m++){const trial=fixed.concat(free.map((c,k)=>({...c,s:(m>>k)&1?"thecubicle":"speedcubeshop"})));
-const tot=Object.keys(STORES).reduce((a,s)=>{const it=trial.filter(c=>c.s==s);return a+(it.length?storeTotal(s,it,$("zip").value).total:0)},0);if(!best||tot<best.tot)best={tot,trial}}
-if(best){cart=best.trial;drawCart()}}
+function split(){let c=cart.map(x=>{const b=best(D.rows[x.i]);return b?{...x,s:b.store}:x}),tot=cartTotal(c),better=true;
+while(better){better=false;for(let k=0;k<c.length;k++){for(const o of eligible(D.rows[c[k].i])){if(o.store==c[k].s)continue;const t=c.map((x,j)=>j==k?{...x,s:o.store}:x),v=cartTotal(t);if(v<tot-0.005){c=t;tot=v;better=true}}}}
+cart=c;drawCart()}
 
 document.addEventListener("click",e=>{const t=e.target;
-if(t.dataset.i!=null&&t.dataset.s){const i=+t.dataset.i,s=t.dataset.s,c=cart.find(c=>c.i==i&&c.s==s);c?c.qty++:cart.push({i,s,qty:1,t:D.rows[i].title});save();t.textContent="added";setTimeout(()=>t.textContent="+ cart",800)}
+if(t.dataset.i!=null&&t.dataset.s){const i=+t.dataset.i,s=t.dataset.s,c=cart.find(c=>c.i==i&&c.s==s);c?c.qty++:cart.push({i,s,qty:1,t:D.rows[i].title});save();t.textContent="✓";setTimeout(()=>t.textContent="+",800)}
 if(t.dataset.rm!=null){cart=cart.filter(c=>!(c.i==+t.dataset.rm&&c.s==t.dataset.s));drawCart()}
-if(t.dataset.move!=null){const c=cart.find(c=>c.i==+t.dataset.move&&c.s==t.dataset.from);c.s=c.s=="speedcubeshop"?"thecubicle":"speedcubeshop";drawCart()}
 if(t.dataset.p){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b==t));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==t.dataset.p));$("pbar").style.display=t.dataset.p=="products"?"flex":"none";if(t.dataset.p=="cart")drawCart()}});
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.q!=null){const c=cart.find(c=>c.i==+t.dataset.q&&c.s==t.dataset.s);c.qty=Math.max(1,+t.value||1);drawCart()}if(t.id=="zip"||t.id.startsWith("t_")||t.id.startsWith("r_"))drawCart()});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.mv!=null&&t.value){const c=cart.find(c=>c.i==+t.dataset.mv&&c.s==t.dataset.from);c.s=t.value;drawCart()}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.q!=null){const c=cart.find(c=>c.i==+t.dataset.q&&c.s==t.dataset.s);c.qty=Math.max(1,+t.value||1);drawCart()}if(t.id=="zip")drawCart()});
 $("split").onclick=split;$("clear").onclick=()=>{cart=[];drawCart()};
-$("q").oninput=draw;$("f").onchange=draw;$("stock").onchange=draw;
+$("q").oninput=draw;$("f").onchange=draw;$("stock").onchange=draw;$("days").onchange=draw;
 document.querySelectorAll("th[data-k]").forEach(t=>t.onclick=()=>{asc=sortK==t.dataset.k?!asc:true;sortK=t.dataset.k;draw()});
 fetch("data.json").then(r=>r.json()).then(d=>{D=d;$("u").textContent="Updated "+d.updated;$("zip").value=localStorage.getItem("zip")||"";
-cart=cart.map(c=>({...c,i:c.t?D.rows.findIndex(r=>r.title==c.t):c.i})).filter(c=>D.rows[c.i]&&offerOf(D.rows[c.i],c.s));draw();drawCodes();save()});
+cart=cart.map(c=>({...c,i:D.rows.findIndex(r=>r.title==c.t)})).filter(c=>D.rows[c.i]&&offerOf(D.rows[c.i],c.s));draw();drawCodes();drawStores();save()});
 </script></body></html>

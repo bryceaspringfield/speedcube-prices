@@ -6,7 +6,8 @@ from pathlib import Path
 from curl_cffi import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-BASES = {"speedcubeshop": "https://speedcubeshop.com", "thecubicle": "https://www.thecubicle.com"}
+STORES = json.loads((ROOT / "00_common/stores.json").read_text())
+BASES = {k: v["base"] for k, v in STORES.items() if v["kind"] == "shopify"}
 
 
 def pick(variants, store, on_sale):
@@ -20,6 +21,8 @@ def try_code(base, variant, code):
     s.post(f"{base}/cart/add.js", json={"items": [{"id": variant["variant_id"], "quantity": 1}]}, timeout=60)
     s.get(f"{base}/discount/{code}?redirect=/cart.js", timeout=60)
     cart = s.get(f"{base}/cart.js", timeout=60).json()
+    if not cart.get("item_count"):
+        raise RuntimeError("empty cart")
     cut = cart.get("total_discount", 0) / 100
     titles = [a.get("title", "") for a in cart.get("cart_level_discount_applications", [])]
     for item in cart.get("items", []):

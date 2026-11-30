@@ -6,15 +6,16 @@ from pathlib import Path
 from rapidfuzz import fuzz, process
 
 ROOT = Path(__file__).resolve().parents[2]
-DROP = re.compile(r"\[[^\]]*\]|\([^)]*\)|\b(pre-?order|new|sale|speed ?cube|magnetic|version|edition)\b", re.I)
-
-
+STORES = json.loads((ROOT / "00_common/stores.json").read_text())
+DROP = re.compile(r"\[[^\]]*\]|\([^)]*\)|\b(pre-?order|new|sale|speed ?cube|magn[eé]tic[oa]?|version|edition)\b", re.I)
 ACCESSORY = {"sticker", "stickers", "lube", "lubricant", "case", "bag", "spring", "springs", "replacement", "keychain",
              "stand", "timer", "mat", "piece", "pieces", "parts", "screw", "screws", "magnets", "tiles", "shirt", "hat"}
+FEATURES = {"uv": r"\buv\b", "maglev": r"mag-?lev", "ballcore": r"ball-?core", "20magnet": r"20-?magnet",
+            "picube": r"picube", "se": r"\bse\b", "tiled": r"\btiled\b", "metallic": r"metallic"}
 
 
-def accessories(words):
-    return frozenset(w for w in words if w in ACCESSORY)
+def key(title):
+    return [w for w in re.sub(r"[^a-z0-9 ]+", " ", DROP.sub(" ", title.lower())).split() if w != "m"]
 
 
 def model(words):
@@ -29,20 +30,14 @@ def model(words):
 
 
 def magnetic(title):
-    return bool(re.search(r"\bmagnetic\b|\bm\b|\d+m\b|\b[a-z]+m\b(?=.*\d)", title.lower())) and not re.search(r"non-?magnetic", title.lower())
-
-
-FEATURES = {"uv": r"\buv\b", "maglev": r"mag-?lev", "ballcore": r"ball-?core", "20magnet": r"20-?magnet",
-            "picube": r"picube", "se": r"\bse\b", "tiled": r"\btiled\b", "metallic": r"metallic"}
-
-
-def features(title):
     t = title.lower()
-    return frozenset(k for k, pat in FEATURES.items() if re.search(pat, t))
+    return bool(re.search(r"\bmagn[eé]tic[oa]?\b|\bmgc\d?\b|\bm\b|\d+m\b|\b[a-z]+m\b(?=.*\d)", t)) and not re.search(r"non-?magnetic", t)
 
 
-def key(title):
-    return re.sub(r"[^a-z0-9 ]+", " ", DROP.sub(" ", title.lower())).split()
+def signature(title):
+    words = key(title)
+    return (frozenset(w for w in words if w in ACCESSORY), model(words), magnetic(title),
+            frozenset(k for k, pat in FEATURES.items() if re.search(pat, title.lower())))
 
 
 def best_code(codes, store, on_sale):
@@ -60,7 +55,8 @@ def products(variants, store):
             continue
         p = out.setdefault(v["product_id"], {**v, "variants": []})
         p["variants"].append(v)
-        p["price"] = min(x["price"] for x in p["variants"])
+        cheapest = min(p["variants"], key=lambda x: x["price"])
+        p["price"], p["compare_at"], p["url"] = cheapest["price"], cheapest["compare_at"], cheapest["url"]
         p["available"] = any(x["available"] for x in p["variants"])
     return list(out.values())
 
@@ -68,9 +64,6 @@ def products(variants, store):
 def main():
     variants = json.loads((ROOT / "10_scrape/output/variants.json").read_text())
     codes = json.loads((ROOT / "20_codes/output/codes.json").read_text())
-    stores = ["speedcubeshop", "thecubicle"]
-    lists = {s: products(variants, s) for s in stores}
-    names = {s: [" ".join(sorted(key(p["title"]))) for p in lists[s]] for s in stores}
 
     def offer(p, store):
         on_sale = (p.get("compare_at") or 0) > p["price"]
@@ -79,38 +72,40 @@ def main():
         return {"store": store, "title": p["title"], "url": p["url"], "price": p["price"], "on_sale": on_sale,
                 "compare_at": p.get("compare_at"), "code": code, "final": final, "available": p["available"]}
 
-    words = {st: [key(p["title"]) for p in lists[st]] for st in stores}
-    pairs = []
-    for i, name in enumerate(names["speedcubeshop"]):
-        for name2, score, j in process.extract(name, names["thecubicle"], scorer=fuzz.token_sort_ratio, score_cutoff=90, limit=5):
-            a, b = words["speedcubeshop"][i], words["thecubicle"][j]
-            same_magnets = magnetic(lists["speedcubeshop"][i]["title"]) == magnetic(lists["thecubicle"][j]["title"])
-            same_features = features(lists["speedcubeshop"][i]["title"]) == features(lists["thecubicle"][j]["title"])
-            if accessories(a) == accessories(b) and model(a) == model(b) and same_magnets and same_features:
-                pairs.append((score, i, j))
-    match, used = {}, set()
-    for score, i, j in sorted(pairs, reverse=True):
-        if i not in match and j not in used:
-            match[i] = (j, score)
-            used.add(j)
-    rows = []
-    for i, p in enumerate(lists["speedcubeshop"]):
-        row = {"title": p["title"], "image": p["image"], "offers": [offer(p, "speedcubeshop")]}
-        if i in match:
-            j, score = match[i]
-            row["offers"].append(offer(lists["thecubicle"][j], "thecubicle"))
-            row["match"] = round(score)
-        rows.append(row)
-    for j, q in enumerate(lists["thecubicle"]):
-        if j not in used:
-            rows.append({"title": q["title"], "image": q["image"], "offers": [offer(q, "thecubicle")]})
-    for r in rows:
-        r["best"] = min(r["offers"], key=lambda o: (not o["available"], o["final"]))["store"]
-    data = {"updated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "codes": codes, "rows": rows}
+    groups, names = [], []
+    for store in STORES:
+        claimed = set()
+        for p in products(variants, store):
+            name = " ".join(sorted(key(p["title"])))
+            sig = signature(p["title"])
+            best = None
+            for _, score, g in process.extract(name, names, scorer=fuzz.token_sort_ratio, score_cutoff=90, limit=8):
+                grp = groups[g]
+                if store in grp["stores"] or g in claimed or grp["sig"] != sig:
+                    continue
+                if best is None or score > best[0]:
+                    best = (score, g)
+            if best:
+                grp = groups[best[1]]
+                claimed.add(best[1])
+            else:
+                grp = {"title": p["title"], "image": p["image"], "sig": sig, "stores": set(), "offers": []}
+                groups.append(grp)
+                names.append(name)
+            grp["stores"].add(store)
+            grp["offers"].append(offer(p, store))
+            if not grp["image"]:
+                grp["image"] = p["image"]
+    rows = [{"title": g["title"], "image": g["image"], "offers": sorted(g["offers"], key=lambda o: o["final"])}
+            for g in groups]
+    stores = {k: {kk: v[kk] for kk in ("name", "currency", "days", "free_from", "flat")} for k, v in STORES.items()}
+    data = {"updated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "stores": stores, "codes": codes,
+            "rows": rows}
     (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "docs/data.json").write_text(json.dumps(data))
+    (ROOT / "docs/data.json").write_text(json.dumps(data, separators=(",", ":")))
     (ROOT / "docs/index.html").write_text((ROOT / "30_site/code/index.html").read_text())
-    print(len(rows), "products,", sum(len(r["offers"]) == 2 for r in rows), "matched across stores")
+    multi = sum(len({o["store"] for o in r["offers"]}) > 1 for r in rows)
+    print(len(rows), "products,", multi, "sold at 2 or more stores")
 
 
 if __name__ == "__main__":

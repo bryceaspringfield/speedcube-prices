@@ -1,0 +1,86 @@
+{
+ "speedcubeshop": {
+  "name": "SpeedCubeShop",
+  "kind": "shopify",
+  "base": "https://speedcubeshop.com",
+  "currency": "USD",
+  "days": [
+   2,
+   5
+  ],
+  "free_from": 59,
+  "flat": 6.99
+ },
+ "thecubicle": {
+  "name": "TheCubicle",
+  "kind": "shopify",
+  "base": "https://www.thecubicle.com",
+  "currency": "USD",
+  "days": [
+   3,
+   6
+  ],
+  "free_from": 60,
+  "flat": 5.99
+ },
+ "icubemart": {
+  "name": "iCubeMart",
+  "kind": "shopify",
+  "base": "https://www.icubemart.com",
+  "currency": "USD",
+  "days": [
+   3,
+   7
+  ],
+  "free_from": 45,
+  "flat": 5.99
+ },
+ "cubezz": {
+  "name": "Cubezz",
+  "kind": "cubezz",
+  "base": "https://www.cubezz.com",
+  "currency": "USD",
+  "days": [
+   14,
+   30
+  ],
+  "free_from": 0,
+  "flat": 0
+ },
+ "cubingoutloud": {
+  "name": "Cubing Out Loud",
+  "kind": "shopify",
+  "base": "https://www.cubingoutloud.com",
+  "currency": "CAD",
+  "days": [
+   5,
+   10
+  ],
+  "free_from": null,
+  "flat": 15.0
+ },
+ "cuboscubik": {
+  "name": "CubosCubik (MX)",
+  "kind": "shopify",
+  "base": "https://cuboscubik.com",
+  "currency": "MXN",
+  "days": [
+   7,
+   15
+  ],
+  "free_from": null,
+  "flat": 12.99
+ },
+ "cubein": {
+  "name": "CubeIn",
+  "kind": "shopify",
+  "base": "https://cubein.cn",
+  "currency": "USD",
+  "days": [
+   14,
+   21
+  ],
+  "free_from": null,
+  "flat": 8.0
+ }
+}

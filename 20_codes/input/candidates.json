@@ -1,5 +1,42 @@
 {
- "speedcubeshop": ["TEBOE","KADTHECUBER","LEELEE","LEO","STU","CALEBCHEN","JCUBE","REDDIT","WELCOME10","JVST","CUBECAST","SCR","SUMITUP50"],
- "thecubicle": ["BLACKFRIDAY","QUINN","CUBEFACE","CUBEHEAD","CLICKYSTUDIOS","CCCHAMPS","TRCUBING","KLEE","AMYKITSU","FATROCK","CITRUS","NIKY","SAMEER","JACOB","JED","TINGMAN","CUSTOM10","RS37"],
- "any": ["JPERM"]
+ "speedcubeshop": [
+  "TEBOE",
+  "KADTHECUBER",
+  "LEELEE",
+  "LEO",
+  "STU",
+  "CALEBCHEN",
+  "JCUBE",
+  "REDDIT",
+  "WELCOME10",
+  "JVST",
+  "CUBECAST",
+  "SCR",
+  "SUMITUP50"
+ ],
+ "thecubicle": [
+  "BLACKFRIDAY",
+  "QUINN",
+  "CUBEFACE",
+  "CUBEHEAD",
+  "CLICKYSTUDIOS",
+  "CCCHAMPS",
+  "TRCUBING",
+  "KLEE",
+  "AMYKITSU",
+  "FATROCK",
+  "CITRUS",
+  "NIKY",
+  "SAMEER",
+  "JACOB",
+  "JED",
+  "TINGMAN",
+  "CUSTOM10",
+  "RS37"
+ ],
+ "any": [
+  "JPERM",
+  "REDDIT"
+ ],
+ "icubemart": []
 }
