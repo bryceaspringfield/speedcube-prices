@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speedcube prices</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#eee}
+header{padding:12px 16px;position:sticky;top:0;background:#111;border-bottom:1px solid #333;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input,select{background:#222;color:#eee;border:1px solid #444;border-radius:6px;padding:8px}
+input{flex:1;min-width:200px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:8px;border-bottom:1px solid #222;vertical-align:middle;text-align:left}
+th{cursor:pointer;color:#aaa;font-weight:600}
+img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:4px}
+a{color:#7cf}.best{color:#6f6;font-weight:700}.old{text-decoration:line-through;color:#888}.out{opacity:.45}
+.code{font-family:monospace;background:#333;padding:1px 5px;border-radius:4px}small{color:#999}
+</style></head><body>
+<header><b>Speedcube prices</b><input id="q" placeholder="Search (e.g. GAN 14, MoYu, Tornado)"><select id="f"><option value="all">All products</option><option value="both">Sold at both stores</option></select><small id="u"></small></header>
+<table><thead><tr><th></th><th data-k="title">Product</th><th data-k="speedcubeshop">SpeedCubeShop</th><th data-k="thecubicle">TheCubicle</th></tr></thead><tbody id="b"></tbody></table>
+<script>
+let D,sortK="title",asc=true;
+const cell=(r,s)=>{const o=r.offers.find(o=>o.store==s);if(!o)return"<td>-</td>";
+const c=o.code?` <span class="code">${o.code.code}</span> -${o.code.pct}%`:"";
+const was=o.on_sale&&o.compare_at?` <span class="old">$${o.compare_at.toFixed(2)}</span>`:"";
+return `<td class="${r.best==s&&r.offers.length>1?"best":""} ${o.available?"":"out"}"><a href="${o.url}" target="_blank">$${o.final.toFixed(2)}</a>${was}<br><small>list $${o.price.toFixed(2)}${c}${o.available?"":" · sold out"}</small></td>`};
+const val=(r,k)=>k=="title"?r.title.toLowerCase():(r.offers.find(o=>o.store==k)||{final:1e9}).final;
+function draw(){const q=document.getElementById("q").value.toLowerCase().split(/\s+/).filter(Boolean),f=document.getElementById("f").value;
+let rows=D.rows.filter(r=>q.every(w=>r.title.toLowerCase().includes(w))&&(f=="all"||r.offers.length>1));
+rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x<y?-1:x>y?1:0)*(asc?1:-1)});
+document.getElementById("b").innerHTML=rows.slice(0,400).map(r=>`<tr><td><img loading="lazy" src="${r.image}"></td><td>${r.title}</td>${cell(r,"speedcubeshop")}${cell(r,"thecubicle")}</tr>`).join("")}
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;const w=d.codes.filter(c=>c.works);
+document.getElementById("u").textContent=`Updated ${d.updated} · working codes: ${w.map(c=>c.code+" ("+c.store+(c.stacks_with_sale?", stacks with sales":"")+")").join(", ")||"none"}`;draw()});
+document.getElementById("q").oninput=draw;document.getElementById("f").onchange=draw;
+document.querySelectorAll("th[data-k]").forEach(t=>t.onclick=()=>{asc=sortK==t.dataset.k?!asc:true;sortK=t.dataset.k;draw()});
+</script></body></html>

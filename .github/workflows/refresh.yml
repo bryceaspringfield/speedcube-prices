@@ -1,0 +1,25 @@
+name: refresh
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install curl_cffi rapidfuzz
+      - run: python 10_scrape/code/scrape.py
+      - run: python 20_codes/code/verify_codes.py
+      - run: python 30_site/code/build_site.py
+      - run: |
+          git config user.name "speedcube-prices bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs 10_scrape/output 20_codes/output
+          git commit -m "Nightly prices and codes" || exit 0
+          git push
