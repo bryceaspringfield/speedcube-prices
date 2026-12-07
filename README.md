@@ -37,3 +37,9 @@ The [refresh workflow](.github/workflows/refresh.yml) collects catalogs, tests d
 
 - Catalogs from SpeedCubeShop, TheCubicle, iCubeMart, Cubezz, Cubing Out Loud, CubosCubik, and CubeIn. [Store configuration](00_common/stores.json)
 - Shopify carts for discount checks and ExchangeRate-API for currency conversion.
+
+## License
+
+- [PolyForm Noncommercial 1.0.0](LICENSE.md): people, nonprofits, schools, public research, and government bodies may use, copy, change, and share it; commercial use is not allowed.
+- Credit is appreciated but not required.
+- The license covers this repository's code. Data gathered from other sites stays with its sources.
